@@ -1,3 +1,4 @@
+import type { SubprocessRuntime, SubprocessOutputRead } from '@deepseek-ai/dsh-subprocess';
 export interface RunnerOptions {
     executable: string;
     /** Plugin-owned profile; never accepted from model arguments. */
@@ -26,46 +27,11 @@ export interface CliResult {
         stderr: CollectedOutput;
     };
 }
-/** The subset of the inspected DSH subprocess contract used by this runner. */
+/** 使用 rc.2 的真实子进程契约，避免本地镜像掩盖 API 变化。 */
 export type CollectedOutput = {
-    text: string;
-    nextOffset: number;
-    lossy: boolean;
-    spillPath?: string;
+    [Key in keyof SubprocessOutputRead]: SubprocessOutputRead[Key];
 };
-export interface RunnerSubprocess {
-    resolveExecutable(command: string, env?: Readonly<Record<string, string>>, signal?: AbortSignal): Promise<string>;
-    spawn(spec: {
-        argv: readonly string[];
-        cwd: string;
-        stdio: {
-            stdin: 'ignore' | {
-                readonly data: string;
-            };
-            stdout: {
-                maxBytes: number;
-            };
-            stderr: {
-                maxBytes: number;
-            };
-        };
-        graceMs: number;
-        signal?: AbortSignal;
-    }): {
-        collected: {
-            readonly stdout?: {
-                readFrom(fromByte: number): CollectedOutput;
-            };
-            readonly stderr?: {
-                readFrom(fromByte: number): CollectedOutput;
-            };
-        };
-        done: Promise<{
-            exitCode: number | null;
-            signal: string | null;
-        }>;
-    };
-}
+export type RunnerSubprocess = Pick<SubprocessRuntime, 'resolveExecutable' | 'spawn'>;
 /** Validate at the argv boundary; all remaining values go to the CLI literally. */
 export declare function prepareArgs(args: string[]): string[];
 /** Execute once, without a shell or automatic retries, using DSH-managed processes. */

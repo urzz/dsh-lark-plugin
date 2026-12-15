@@ -1,3 +1,5 @@
+import type {} from '@deepseek-ai/cordis-plugin-loader';
+import type {} from '@deepseek-ai/dsh-settings';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { defineTool, type InferValue } from '@deepseek-ai/dsh-tools';
@@ -5,6 +7,7 @@ import z from '@deepseek-ai/schemastery';
 import { createRunner, prepareArgs, type RunnerSubprocess } from './runner.js';
 import { CLI_PROFILE, createSetup } from './setup.js';
 import { createAuth } from './auth.js';
+import { BUNDLED_SKILL_RANK, type SkillCandidate } from '@deepseek-ai/dsh-skill';
 import type { Context } from '@deepseek-ai/cordis';
 import { LarkConnection, connectionResult } from './connection.js';
 
@@ -24,27 +27,7 @@ export const Config = z.object({
 }).default({}).volatile();
 export type Config = ReturnType<typeof Config>;
 
-interface SkillCandidate {
-  name: string; description: string; source: string; provider: string;
-  invocation: { modelInvocable: boolean; userInvocable: boolean };
-  resourceBase: { kind: 'directory'; path: string }; rank: number; locator: string;
-}
-interface PluginContext {
-  tools: { register(tool: unknown): unknown };
-  subprocess: RunnerSubprocess;
-  skills: { registerProvider(create: (control: unknown) => {
-    name: string; list(): Promise<SkillCandidate[]>;
-    get(candidate: SkillCandidate): Promise<SkillCandidate & {content: string}>;
-  }): unknown };
-  effect(callback: () => (() => void)): unknown;
-  on(event: 'loader/volatile-update', listener: (paths: string[][]) => void): unknown;
-  fiber: unknown;
-  inject(names: ['typert'], callback: (child: Context) => void): unknown;
-  inject(names: ['settings'], callback: (child: {
-    settings: { configure(options: { auto: boolean }, fiber: unknown): () => void };
-    effect(callback: () => (() => void)): unknown;
-  }) => void): unknown;
-}
+type PluginContext = Pick<Context, 'tools' | 'subprocess' | 'skills' | 'effect' | 'on' | 'fiber' | 'inject'>;
 
 export function apply(ctx: PluginContext, config: Config): void {
   function createRuntime() {
@@ -117,7 +100,7 @@ export function apply(ctx: PluginContext, config: Config): void {
   const skill: SkillCandidate = {
     name:'lark-workspace', description:'Read and write Feishu cloud documents, embedded tables, Sheets and Base through lark_cli; find resources and manage authorization.',
     source:'bundled',provider:'dsh-lark-plugin',invocation:{modelInvocable:true,userInvocable:true},
-    resourceBase:{kind:'directory',path:base},rank:0,locator:'lark-workspace',
+    resourceBase:{kind:'directory',path:base},rank:BUNDLED_SKILL_RANK,locator:'lark-workspace',
   };
   ctx.skills.registerProvider(() => ({
     name:'dsh-lark-plugin',
