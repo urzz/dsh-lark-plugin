@@ -1,4 +1,5 @@
 import { createRequire } from 'node:module';
+import type { SubprocessRuntime, SubprocessOutputRead } from '@deepseek-ai/dsh-subprocess';
 
 const require = createRequire(import.meta.url);
 
@@ -32,34 +33,9 @@ export interface CliResult {
   };
 }
 
-/** The subset of the inspected DSH subprocess contract used by this runner. */
-export type CollectedOutput = {
-  text: string;
-  nextOffset: number;
-  lossy: boolean;
-  spillPath?: string;
-};
-
-export interface RunnerSubprocess {
-  resolveExecutable(command: string, env?: Readonly<Record<string, string>>, signal?: AbortSignal): Promise<string>;
-  spawn(spec: {
-    argv: readonly string[];
-    cwd: string;
-    stdio: {
-      stdin: 'ignore' | { readonly data: string };
-      stdout: { maxBytes: number };
-      stderr: { maxBytes: number };
-    };
-    graceMs: number;
-    signal?: AbortSignal;
-  }): {
-    collected: {
-      readonly stdout?: { readFrom(fromByte: number): CollectedOutput };
-      readonly stderr?: { readFrom(fromByte: number): CollectedOutput };
-    };
-    done: Promise<{ exitCode: number | null; signal: string | null }>;
-  };
-}
+/** 使用 rc.2 的真实子进程契约，避免本地镜像掩盖 API 变化。 */
+export type CollectedOutput = { [Key in keyof SubprocessOutputRead]: SubprocessOutputRead[Key] };
+export type RunnerSubprocess = Pick<SubprocessRuntime, 'resolveExecutable' | 'spawn'>;
 
 const businessDomains = new Set(['docs', 'sheets', 'base', 'drive']);
 const discoveryDomains = new Set(['schema', 'skills', '--help', '--version']);

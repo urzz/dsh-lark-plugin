@@ -4,7 +4,7 @@
 
 ## 环境与范围
 
-- Node.js ≥22，pnpm 版本以 [package.json](package.json) 的 packageManager 为准。DSH 开发与测试基准为 `0.2.1-rc.5`；engines.dsh 与 DSH peerDependencies 的运行范围保持 `>=0.2.1-rc.5 <0.3.0-0`，开发依赖固定测试基线。范围声明不代表已测试所有后续版本。
+- Node.js ≥22，pnpm 版本以 [package.json](package.json) 的 packageManager 为准。DSH 开发与测试基准为 `0.3.0-rc.2`；engines.dsh 与 DSH peerDependencies 的运行范围保持 `>=0.3.0-rc.2`，peer 保持 optional，不做旧版兼容，开发依赖固定测试基线。范围声明不代表已测试所有后续版本。
 - 默认使用固定 npm 依赖 `@larksuite/cli@1.0.98`，支持 executable 外部覆盖。官方启动器在二进制缺失时下载，开发安装使用 --ignore-scripts，不在测试中触发下载。升级 CLI 时核对命令、JSON 信封和设备授权输出；不要把上游当前行为当作永久契约。
 - 本目录是独立 Git 仓库，远端为 `git@github.com:urzz/dsh-lark-plugin.git`，默认分支 main。改动、暂存、提交和推送限制在本插件，不包含父仓库或兄弟插件。
 - 工具与应用初始化运行于 Host；可选 Web client 在插件管理器提供配置表单，沿用 DSH 原生主题和交互。不需要启动新的应用服务器。安装和重载使用 DSH 官方插件管理器。
