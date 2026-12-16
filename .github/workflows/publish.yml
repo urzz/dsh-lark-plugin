@@ -16,12 +16,18 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@v4
+      # 先为 pnpm 安装器提供 Node，再在安装 pnpm 后启用缓存。
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           registry-url: 'https://registry.npmjs.org'
           cache: pnpm
+      - name: Verify package manager
+        run: node scripts/verify-toolchain.mjs
       - name: Update npm for trusted publishing
         run: npm install --global npm@11
       - name: Verify version tag
@@ -40,5 +46,7 @@ jobs:
         run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Build and test
         run: pnpm check
+      - name: Check npm package
+        run: npm pack --dry-run
       - name: Publish package
         run: npm publish --access public --provenance --tag "${{ steps.version.outputs.dist_tag }}"
