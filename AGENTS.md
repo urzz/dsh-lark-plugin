@@ -44,7 +44,11 @@ pnpm check
 npm pack --dry-run
 ```
 
-`pnpm check` 包含类型检查、构建和 Node.js 自动测试。测试通过假 subprocess 验证参数、输出和授权行为，不访问真实飞书账户。修改实现后运行相关测试；发布前跑完整 check 与打包预览。文档修改不新增镜像实现的测试。
+开发工具使用 Node.js 24 和根 `package.json` 唯一指定的 pnpm 12.29.0；插件运行要求仍为 Node.js ≥22。`pnpm-workspace.yaml` 显式设置 `minimumReleaseAge: 0`，安装时仍必须使用 `--ignore-scripts`，避免官方 CLI 下载程序。可运行 `node scripts/verify-toolchain.mjs` 核对实际 pnpm 版本和有效配置。
+
+`pnpm check` 包含类型检查、Host/client 构建和 Node.js 自动测试。测试通过假 subprocess 验证参数、输出和授权行为，不访问真实飞书账户。修改实现后运行相关测试；发布前跑完整 check 与打包预览。文档修改不新增镜像实现的测试。
+
+[CI 工作流](.github/workflows/ci.yml) 对 PR 和 main push 运行，只授予 contents: read；Node.js 24 就绪后由 `pnpm/action-setup@v4` 读取 packageManager 安装 pnpm，再启用 pnpm 缓存。CI 和标签发布均核对工具版本、冻结安装、运行完整 check 和 npm 打包预览。仅标签发布作业保留 OIDC 发布权限。
 
 真实账户验收只使用用户授权的测试资源。2026-11-04 已完成：验证 user 身份、读取工作簿及原有 9 个工作表、新建独立工作表 `DSH读写验收_20261104`、在 A1:D5 写入并回读 20 个单元格。中文/整数/小数/编号 `00123` 正确；`=B2*2`、`=SUM(B2:B3)`、`=LEN(B4)` 返回 84、54.5、5。B5 从 1 更新为 7 后，`=B5+1` 从 2 更新为 8。结果未截断，原有工作表未修改。
 
